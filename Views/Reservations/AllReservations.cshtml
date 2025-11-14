@@ -1,0 +1,89 @@
+﻿@model List<AvioCompany.Models.Reservation>
+@using AvioCompany.Enums
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+
+<h2>Reservations</h2>
+
+<table class="table table-bordered" id="reservationsTable">
+    <thead>
+        <tr>
+            <th>Flight</th>
+            <th>Departure</th>
+            <th>Arrival</th>
+            <th>Date</th>
+            <th>User</th>
+            <th>Seats</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            var rowClass = r.Status == ReservationStatusEnum.Pending.ToString() ? "table-warning"
+            : r.Status == ReservationStatusEnum.Accepted.ToString() ? "table-success"
+            : "table-danger";
+
+            <tr id="reservation-@r.ReservationId" class="@rowClass">
+                <td>@r.Flight.FlightId</td>
+                <td>@r.Flight.Department.City</td>
+                <td>@r.Flight.Arrival.City</td>
+                <td>@r.Flight.FlightDate.ToString("dd.MM.yyyy")</td>
+                <td>@r.User.UserName</td>
+                <td>@r.SeatCount</td>
+                <td class="status">@r.Status</td>
+                <td>
+                    @if (r.Status == ReservationStatusEnum.Pending.ToString())
+                    {
+                        <button class="btn btn-success btn-sm" onclick="approve(@r.ReservationId, true)">Approve</button>
+                        <button class="btn btn-danger btn-sm" onclick="approve(@r.ReservationId, false)">Deny</button>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<input type="hidden" id="csrfToken" value="@Antiforgery.GetAndStoreTokens(ViewContext.HttpContext).RequestToken" />
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.21/signalr.min.js"></script>
+    <script>
+     
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/flighthub")
+            .build();
+
+        connection.start().catch(err => console.error(err.toString()));
+
+  
+        connection.on("ReceiveUpdate", () => {
+            fetch('@Url.Action("AllReservations", "Reservations")')
+                .then(res => res.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const newTbody = doc.querySelector('#reservationsTable tbody');
+                    document.querySelector('#reservationsTable tbody').innerHTML = newTbody.innerHTML;
+                });
+        });
+
+   
+        function approve(reservationId, approved) {
+            const token = document.getElementById('csrfToken').value;
+
+            fetch('@Url.Action("Approve", "Reservations")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                },
+                body: JSON.stringify({ reservationId, approved })
+            })
+            .then(res => {
+                if (!res.ok) return res.text().then(t => alert(t));
+            })
+            .catch(err => console.error(err));
+        }
+    </script>
+}

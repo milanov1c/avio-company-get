@@ -1,0 +1,68 @@
+﻿@model List<Flight>
+
+<h2>Available Flights</h2>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Departure</th>
+            <th>Arrival</th>
+            <th>Date</th>
+            <th>Stops</th>
+            <th>Seats Available</th>
+            <th>Action</th>
+            @if (User.IsInRole("Administrator"))
+            {
+                <th>Admin Actions</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var flight in Model)
+        {
+            <tr class="@(flight.AvailableSeats < 5 ? "table-warning" : "")">
+                <td>@flight.Department.City</td>
+                <td>@flight.Arrival.City</td>
+                <td>@flight.FlightDate.ToString("dd.MM.yyyy")</td>
+                <td>@flight.NumberOfStops</td>
+                <td>@flight.AvailableSeats</td>
+                <td>
+                    @if (User.IsInRole("Visitor"))
+                    {
+                        <form asp-action="Reserve" asp-controller="Flights" method="post" style="display:inline">
+                            <input type="hidden" name="flightId" value="@flight.FlightId" />
+                            <input type="number" name="seats" min="1" max="@flight.AvailableSeats" value="1" style="width:50px" />
+                            <button type="submit" class="btn btn-primary btn-sm">Reserve</button>
+                            @Html.AntiForgeryToken()
+                        </form>
+                    }
+                </td>
+                @if (User.IsInRole("Administrator"))
+                {
+                    <td>
+                        <form asp-action="CancelFlight" asp-controller="Admin" method="post">
+                            <input type="hidden" name="flightId" value="@flight.FlightId" />
+                            <button type="submit" class="btn btn-danger btn-sm">Cancel Flight</button>
+                            @Html.AntiForgeryToken()
+                        </form>
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script src="~/lib/signalr/signalr.js"></script>
+    <script>
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/flighthub")
+            .build();
+
+        connection.on("ReceiveUpdate", () => {
+            location.reload();
+        });
+
+        connection.start();
+    </script>
+}

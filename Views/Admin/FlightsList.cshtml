@@ -1,0 +1,42 @@
+﻿@model IEnumerable<AvioCompany.Models.Flight>
+
+<h2>Active Flights</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Departure</th>
+            <th>Arrival</th>
+            <th>Date</th>
+            <th>Stops</th>
+            <th>Total Seats</th>
+            <th>Available Seats</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var flight in Model)
+        {
+            <tr>
+                <td>@flight.Department.City</td>
+                <td>@flight.Arrival.City</td>
+                <td>@flight.FlightDate.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@flight.NumberOfStops</td>
+                <td>@flight.TotalSeats</td>
+                <td>
+                    @flight.AvailableSeats
+                    @if (flight.AvailableSeats < 5)
+                    {
+                        <span class="badge bg-warning text-dark">Few seats!</span>
+                    }
+                </td>
+                <td>
+                    <form asp-action="CancelFlight" method="post">
+                        <input type="hidden" name="flightId" value="@flight.FlightId" />
+                        <button class="btn btn-danger btn-sm">Cancel Flight</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

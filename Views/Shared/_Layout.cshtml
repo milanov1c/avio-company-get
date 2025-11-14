@@ -1,0 +1,98 @@
+﻿@using System.Security.Claims
+@using AvioCompany.Models
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    string role = User.IsInRole("Administrator") ? "Administrator" :
+                  User.IsInRole("Agent") ? "Agent" :
+                  User.IsInRole("Visitor") ? "Visitor" : "";
+    string username = User.Identity.IsAuthenticated ? User.Identity.Name : "";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AvioCompany</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <a class="navbar-brand" href="/">AvioCompany</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                @if (role == "Administrator")
+                {
+                    <li class="nav-item"><a class="nav-link" href="/Admin/Users">Users</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Admin/CreateUser">Add User</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Flights/Index">Flights List</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Flights/Create">Add Flight</a></li>
+                }
+                else if (role == "Agent")
+                {
+                    <li class="nav-item"><a class="nav-link" href="/Flights/Index">Flights List</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Flights/Create">Add Flight</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Reservations/AllReservations">Reservation Approval</a></li>
+                }
+                else if (role == "Visitor")
+                {
+                    <li class="nav-item"><a class="nav-link" href="/Flights/Index">Flights List</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Reservations/MyReservations">My Reservations</a></li>
+                }
+            </ul>
+            <ul class="navbar-nav">
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <li class="nav-item"><span class="nav-link text-white">@username (@role)</span></li>
+                    <li class="nav-item"><a class="nav-link" href="/Account/Logout">Logout</a></li>
+                }
+                else
+                {
+                    <li class="nav-item"><a class="nav-link" href="/Account/Login">Login</a></li>
+                }
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        @RenderBody()
+    </div>
+
+    <footer class="footer bg-dark text-white text-center py-3 mt-4">
+        &copy; 2025 AvioCompany
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.21/signalr.min.js"></script>
+
+    <script>
+        const flightHubConnection = new signalR.HubConnectionBuilder()
+            .withUrl("/flighthub")
+            .build();
+
+        flightHubConnection.on("ReceiveUpdate", () => {
+            location.reload();
+        });
+
+        flightHubConnection.start().catch(err => console.error(err.toString()));
+
+        const userCreateHubConnection = new signalR.HubConnectionBuilder()
+            .withUrl("/userhub")
+            .build();
+
+
+        userCreateHubConnection.on("ReceiveUpdate", () => {
+            location.reload();
+        });
+
+        userCreateHubConnection.start().catch(err => console.error(err.toString()));
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

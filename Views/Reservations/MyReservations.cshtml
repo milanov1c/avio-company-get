@@ -1,0 +1,26 @@
+﻿@model IEnumerable<AvioCompany.Models.Reservation>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Let</th>
+            <th>Polazak</th>
+            <th>Dolazak</th>
+            <th>Datum</th>
+            <th>Mesta</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var res in Model)
+        {
+            <tr>
+                <td>@res.Flight.FlightId</td>
+                <td>@res.Flight.Department.City</td>
+                <td>@res.Flight.Arrival.City</td>
+                <td>@res.Flight.FlightDate.ToShortDateString()</td>
+                <td>@res.SeatCount</td>
+                <td>@res.Status</td>
+            </tr>
+        }
+    </tbody>
+</table>

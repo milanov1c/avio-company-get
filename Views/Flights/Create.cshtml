@@ -1,0 +1,50 @@
+﻿@model AvioCompany.Models.Flight
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<h2>Add New Flight</h2>
+
+<form asp-action="Create" method="post" class="w-50">
+    @Html.AntiForgeryToken()
+
+    <div class="mb-3">
+        <label class="form-label">Departure</label>
+        <select asp-for="DepartmentId" class="form-control"
+                asp-items="@(new SelectList(ViewBag.Destinations, "DestinationId", "City"))">
+            <option value="">-- Select Departure --</option>
+        </select>
+        <span asp-validation-for="DepartmentId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Arrival</label>
+        <select asp-for="ArrivalId" class="form-control"
+                asp-items="@(new SelectList(ViewBag.Destinations, "DestinationId", "City"))">
+            <option value="">-- Select Arrival --</option>
+        </select>
+        <span asp-validation-for="ArrivalId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Flight Date</label>
+        <input asp-for="FlightDate" type="datetime-local" class="form-control" />
+        <span asp-validation-for="FlightDate" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Number of Stops</label>
+        <input asp-for="NumberOfStops" type="number" min="0" class="form-control" />
+        <span asp-validation-for="NumberOfStops" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Total Seats</label>
+        <input asp-for="TotalSeats" type="number" min="1" class="form-control" />
+        <span asp-validation-for="TotalSeats" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Create Flight</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
